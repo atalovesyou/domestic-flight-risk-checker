@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domestic Flight Risk Checker | Should I Fly? | Immigration Safety Guide</title>
+    <meta name="description" content="Free tool to assess your risk when flying domestically on H-1B, F-1, green card, or other immigration status. Get personalized safety recommendations.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #475569;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .alert-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            color: var(--danger);
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .question {
+            margin-bottom: 1.25rem;
+        }
+        
+        .question label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .question .hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        
+        select, input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .radio-option {
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .radio-option input {
+            display: none;
+        }
+        
+        .radio-option label {
+            display: block;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .radio-option input:checked + label {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.15);
+        }
+        
+        .btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn:hover {
+            background: var(--accent-light);
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .risk-meter {
+            margin-bottom: 1.5rem;
+        }
+        
+        .risk-bar {
+            height: 12px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        
+        .risk-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+        
+        .risk-fill.low { background: var(--success); }
+        .risk-fill.moderate { background: var(--warning); }
+        .risk-fill.high { background: var(--danger); }
+        
+        .risk-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+        
+        .risk-level {
+            font-weight: 600;
+        }
+        
+        .risk-level.low { color: var(--success); }
+        .risk-level.moderate { color: var(--warning); }
+        .risk-level.high { color: var(--danger); }
+        
+        .recommendation {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .recommendation.low {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .recommendation.moderate {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        
+        .recommendation.high {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .recommendation h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .checklist {
+            margin-top: 1rem;
+        }
+        
+        .checklist h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .checklist ul {
+            list-style: none;
+        }
+        
+        .checklist li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .checklist li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+        
+        .disclaimer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+        }
+        
+        .disclaimer strong {
+            color: var(--text);
+        }
+        
+        .cta-box {
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        
+        .cta-box h3 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .cta-box p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-box .btn {
+            background: white;
+            color: var(--accent);
+            width: auto;
+            padding: 0.75rem 1.5rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+        
+        .reset-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+        
+        .reset-btn:hover {
+            background: var(--bg-input);
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="alert-badge">
+                ⚠️ Updated for March 2026 ICE Airport Policy
+            </div>
+            <h1>🛫 Domestic Flight Risk Checker</h1>
+            <p class="subtitle">Should you fly domestically? Get a personalized risk assessment based on your immigration status.</p>
+        </header>
+        
+        <div id="quiz" class="card">
+            <h2>📋 Your Situation</h2>
+            
+            <div class="question">
+                <label>What is your current immigration status?</label>
+                <select id="status">
+                    <option value="">Select your status...</option>
+                    <option value="gc">Green Card (LPR)</option>
+                    <option value="h1b">H-1B Work Visa</option>
+                    <option value="f1">F-1 Student Visa</option>
+                    <option value="opt">OPT (F-1 Extension)</option>
+                    <option value="l1">L-1 Intracompany Transfer</option>
+                    <option value="o1">O-1 Extraordinary Ability</option>
+                    <option value="ead">EAD (Pending AOS)</option>
+                    <option value="tn">TN NAFTA</option>
+                    <option value="b1b2">B-1/B-2 Visitor</option>
+                    <option value="daca">DACA</option>
+                    <option value="tps">TPS</option>
+                    <option value="asylum">Pending Asylum</option>
+                    <option value="undoc">Undocumented</option>
+                </select>
+            </div>
+            
+            <div class="question">
+                <label>Do you have any criminal history?</label>
+                <div class="hint">Including arrests, even if charges were dropped</div>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="criminal" id="crim-no" value="no" checked>
+                        <label for="crim-no">No</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="criminal" id="crim-minor" value="minor">
+                        <label for="crim-minor">Minor (DUI, misdemeanor)</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="criminal" id="crim-major" value="major">
+                        <label for="crim-major">Felony or drug-related</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label>Will you pass through a border zone airport?</label>
+                <div class="hint">Airports within 100 miles of US border (Miami, San Diego, El Paso, Detroit, etc.)</div>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="border" id="border-no" value="no" checked>
+                        <label for="border-no">No</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="border" id="border-yes" value="yes">
+                        <label for="border-yes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="border" id="border-unsure" value="unsure">
+                        <label for="border-unsure">Not sure</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label>Do you have all required documents on hand?</label>
+                <div class="hint">Valid visa, I-94, passport, EAD, green card, etc.</div>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="docs" id="docs-yes" value="yes" checked>
+                        <label for="docs-yes">Yes, all current</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="docs" id="docs-some" value="some">
+                        <label for="docs-some">Some expired/missing</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="docs" id="docs-no" value="no">
+                        <label for="docs-no">No</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <label>Is your case currently under review or have a pending RFE?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="pending" id="pending-no" value="no" checked>
+                        <label for="pending-no">No</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="pending" id="pending-yes" value="yes">
+                        <label for="pending-yes">Yes</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="calculateRisk()">Check My Risk Level</button>
+        </div>
+        
+        <div id="results" class="results">
+            <div class="card">
+                <h2>📊 Your Risk Assessment</h2>
+                
+                <div class="risk-meter">
+                    <div class="risk-bar">
+                        <div class="risk-fill" id="riskFill"></div>
+                    </div>
+                    <div class="risk-label">
+                        <span class="risk-level" id="riskLevel">Low Risk</span>
+                        <span id="riskPercent">25%</span>
+                    </div>
+                </div>
+                
+                <div class="recommendation" id="recommendation">
+                    <h3 id="recTitle">✅ Generally Safe to Fly</h3>
+                    <p id="recText">Based on your inputs, domestic travel carries relatively low risk.</p>
+                </div>
+                
+                <div class="checklist">
+                    <h4>📋 Documents to Carry</h4>
+                    <ul id="docsList">
+                        <li>Valid passport</li>
+                        <li>Green card / visa / EAD</li>
+                        <li>I-94 printout</li>
+                        <li>Employment verification letter</li>
+                    </ul>
+                </div>
+                
+                <div class="checklist">
+                    <h4>⚠️ Know Your Rights</h4>
+                    <ul>
+                        <li>You have the right to remain silent</li>
+                        <li>You do not have to consent to searches beyond security screening</li>
+                        <li>ICE cannot detain you without reasonable suspicion</li>
+                        <li>You can ask if you are free to leave</li>
+                        <li>You have the right to speak to an attorney</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="cta-box">
+                <h3>🛡️ Want Expert Guidance?</h3>
+                <p>Get personalized advice from immigration professionals who understand your situation.</p>
+                <a href="https://opensphere.ai" target="_blank">
+                    <button class="btn">Free Consultation →</button>
+                </a>
+            </div>
+            
+            <button class="btn reset-btn" onclick="resetQuiz()">← Start Over</button>
+            
+            <div class="disclaimer">
+                <strong>⚠️ Disclaimer:</strong> This tool provides general information only and is not legal advice. Immigration law is complex and individual circumstances vary. Always consult with a qualified immigration attorney before making travel decisions. This assessment is based on publicly available information as of March 2026.
+            </div>
+        </div>
+        
+        <footer>
+            <p>Built by <a href="https://opensphere.ai" target="_blank">OpenSphere.ai</a> · Immigration Guidance for Extraordinary People</p>
+            <p style="margin-top: 0.5rem">March 22, 2026 · <a href="https://atalovesyou.com" target="_blank">Atal Ashutosh</a></p>
+        </footer>
+    </div>
+    
+    <script>
+        function calculateRisk() {
+            const status = document.getElementById('status').value;
+            const criminal = document.querySelector('input[name="criminal"]:checked').value;
+            const border = document.querySelector('input[name="border"]:checked').value;
+            const docs = document.querySelector('input[name="docs"]:checked').value;
+            const pending = document.querySelector('input[name="pending"]:checked').value;
+            
+            if (!status) {
+                alert('Please select your immigration status');
+                return;
+            }
+            
+            let risk = 0;
+            let factors = [];
+            
+            // Status-based risk
+            const statusRisk = {
+                'gc': 15,
+                'h1b': 20,
+                'f1': 25,
+                'opt': 30,
+                'l1': 20,
+                'o1': 15,
+                'ead': 35,
+                'tn': 25,
+                'b1b2': 30,
+                'daca': 50,
+                'tps': 45,
+                'asylum': 55,
+                'undoc': 90
+            };
+            
+            risk += statusRisk[status] || 30;
+            
+            // Criminal history
+            if (criminal === 'minor') {
+                risk += 25;
+                factors.push('Prior arrest/conviction increases scrutiny');
+            } else if (criminal === 'major') {
+                risk += 45;
+                factors.push('Serious criminal history is a major red flag');
+            }
+            
+            // Border zone
+            if (border === 'yes') {
+                risk += 15;
+                factors.push('Border zone airports have expanded CBP authority');
+            } else if (border === 'unsure') {
+                risk += 8;
+            }
+            
+            // Documentation
+            if (docs === 'some') {
+                risk += 20;
+                factors.push('Missing/expired documents can trigger detention');
+            } else if (docs === 'no') {
+                risk += 35;
+                factors.push('Lack of documentation is high risk');
+            }
+            
+            // Pending case
+            if (pending === 'yes') {
+                risk += 15;
+                factors.push('Pending cases add uncertainty');
+            }
+            
+            // Cap at 95
+            risk = Math.min(risk, 95);
+            
+            // Display results
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+            
+            const riskFill = document.getElementById('riskFill');
+            const riskLevel = document.getElementById('riskLevel');
+            const riskPercent = document.getElementById('riskPercent');
+            const recommendation = document.getElementById('recommendation');
+            const recTitle = document.getElementById('recTitle');
+            const recText = document.getElementById('recText');
+            
+            riskFill.style.width = risk + '%';
+            riskPercent.textContent = risk + '%';
+            
+            if (risk <= 30) {
+                riskFill.className = 'risk-fill low';
+                riskLevel.className = 'risk-level low';
+                riskLevel.textContent = 'Low Risk';
+                recommendation.className = 'recommendation low';
+                recTitle.innerHTML = '✅ Generally Safe to Fly';
+                recText.textContent = 'Based on your inputs, domestic travel carries relatively low risk. Keep your documents handy and know your rights.';
+            } else if (risk <= 55) {
+                riskFill.className = 'risk-fill moderate';
+                riskLevel.className = 'risk-level moderate';
+                riskLevel.textContent = 'Moderate Risk';
+                recommendation.className = 'recommendation moderate';
+                recTitle.innerHTML = '⚠️ Proceed with Caution';
+                recText.textContent = 'There are some factors that could increase scrutiny. Consider consulting an attorney before travel and ensure all documents are in order.';
+            } else {
+                riskFill.className = 'risk-fill high';
+                riskLevel.className = 'risk-level high';
+                riskLevel.textContent = 'High Risk';
+                recommendation.className = 'recommendation high';
+                recTitle.innerHTML = '🚨 Consult an Attorney First';
+                recText.textContent = 'Your situation has significant risk factors. We strongly recommend speaking with an immigration attorney before any domestic travel.';
+            }
+            
+            // Update docs list based on status
+            const docsList = document.getElementById('docsList');
+            let docs_items = ['Valid passport with visa stamp'];
+            
+            if (status === 'gc') {
+                docs_items = ['Green Card', 'Valid passport (recommended)', 'Naturalization documents (if applicable)'];
+            } else if (status === 'h1b' || status === 'l1' || status === 'o1') {
+                docs_items = ['Valid passport', 'Visa stamp', 'I-94 printout', 'Approval notice (I-797)', 'Employment verification letter', 'Recent pay stubs'];
+            } else if (status === 'f1' || status === 'opt') {
+                docs_items = ['Valid passport', 'I-20', 'Visa stamp', 'I-94', 'EAD card (if on OPT)', 'School enrollment verification'];
+            } else if (status === 'ead') {
+                docs_items = ['EAD card', 'Receipt notices', 'Valid passport', 'Pending case documentation'];
+            } else if (status === 'daca') {
+                docs_items = ['EAD card', 'DACA approval notice', 'Valid ID'];
+            }
+            
+            docsList.innerHTML = docs_items.map(d => `<li>${d}</li>`).join('');
+        }
+        
+        function resetQuiz() {
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('status').value = '';
+        }
+    </script>
+</body>
+</html>
